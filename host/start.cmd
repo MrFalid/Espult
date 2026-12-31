@@ -40,10 +40,10 @@ if not exist "%INSTALL_DIR%" mkdir "%INSTALL_DIR%"
 copy /Y "%~dp0host.py" "%INSTALL_DIR%\host.py" >nul
 set "ESPULT_HOST=%INSTALL_DIR%\host.py"
 
-rem Register background launch for the current Windows user, without admin rights.
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$p='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; New-Item -Path $p -Force | Out-Null; $v=[char]34+$env:ESPULT_PYTHONW+[char]34+' '+[char]34+$env:ESPULT_HOST+[char]34; Set-ItemProperty -Path $p -Name 'EspultRemoteHost' -Value $v"
+rem Register a hidden interactive scheduled task: launch at sign-in and restart after crashes.
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$a=New-ScheduledTaskAction -Execute $env:ESPULT_PYTHONW -Argument ([char]34+$env:ESPULT_HOST+[char]34); $t=New-ScheduledTaskTrigger -AtLogOn -User ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name); $s=New-ScheduledTaskSettingsSet -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries; $p=New-ScheduledTaskPrincipal -UserId ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited; Register-ScheduledTask -TaskName 'EspultRemoteHost' -Action $a -Trigger $t -Settings $s -Principal $p -Force | Out-Null; Start-ScheduledTask -TaskName 'EspultRemoteHost'"
 if errorlevel 1 (
-  echo Could not configure Windows startup.
+  echo Could not configure background auto-start.
   pause
   exit /b 1
 )
@@ -58,6 +58,7 @@ for /f "delims=" %%I in ('py -3 -c "import socket; print(socket.gethostbyname(so
 echo.
 echo ESPULT REMOTE HOST IS RUNNING IN THE BACKGROUND.
 echo App address: http://%LAN_IP%:8765/
-echo Auto-start is enabled for this Windows account.
+echo Auto-start and crash-restart are enabled for this Windows account.
+echo Windows sleep is prevented while the host process is running.
 echo You can close this window. The host will keep running.
 timeout /t 8
