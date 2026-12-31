@@ -52,7 +52,6 @@ rem Allow incoming connections on the private network; Windows displays a UAC pr
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath netsh.exe -Verb RunAs -ArgumentList 'advfirewall firewall add rule name=EspultRemote8765 dir=in action=allow protocol=TCP localport=8765 profile=private' -Wait"
 
 rem Start the host hidden now. It will also start automatically at the next sign-in.
-start "" "%PYTHONW_EXE%" "%ESPULT_HOST%"
 
 for /f "delims=" %%I in ('py -3 -c "import socket; print(socket.gethostbyname(socket.gethostname()))"') do set "LAN_IP=%%I"
 echo.
