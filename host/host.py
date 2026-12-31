@@ -1,4 +1,4 @@
-import asyncio,io,json,socket,time
+import asyncio,io,json,socket,time,ctypes,os
 from aiohttp import web
 import mss
 from PIL import Image
@@ -49,5 +49,9 @@ async def main():
  print('ESPULT REMOTE HOST');print('Адрес для приложения:',f'http://{ip()}:8765/');print('Устройства должны быть в одной Wi-Fi сети. Ctrl+C для выхода.')
  await asyncio.Event().wait()
 if __name__=='__main__':
+ # Keep Windows awake while the remote host is running (no display lock override).
+ if os.name=='nt':
+  try: ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)  # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
+  except Exception: pass
  try:asyncio.run(main())
  except KeyboardInterrupt:pass
