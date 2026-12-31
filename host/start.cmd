@@ -41,7 +41,7 @@ copy /Y "%~dp0host.py" "%INSTALL_DIR%\host.py" >nul
 set "ESPULT_HOST=%INSTALL_DIR%\host.py"
 
 rem Register background launch for the current Windows user, without admin rights.
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$p='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; New-Item -Path $p -Force | Out-Null; $v='"{0}" "{1}"' -f $env:ESPULT_PYTHONW,$env:ESPULT_HOST; Set-ItemProperty -Path $p -Name 'EspultRemoteHost' -Value $v"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$p='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; New-Item -Path $p -Force | Out-Null; $v=[char]34+$env:ESPULT_PYTHONW+[char]34+' '+[char]34+$env:ESPULT_HOST+[char]34; Set-ItemProperty -Path $p -Name 'EspultRemoteHost' -Value $v"
 if errorlevel 1 (
   echo Could not configure Windows startup.
   pause
