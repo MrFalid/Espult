@@ -69,15 +69,22 @@ class RxCallbacks : public BLECharacteristicCallbacks {
     String value = characteristic->getValue();
     if (value.length() == 0) return;
 
+    bool hadNewline = false;
     for (size_t i = 0; i < value.length(); ++i) {
       char c = value[i];
       if (c == '\n') {
         handleCommand(rxBuffer);
         rxBuffer = "";
+        hadNewline = true;
       } else if (c != '\r') {
         if (rxBuffer.length() < 64) rxBuffer += c;
         else rxBuffer = ""; // discard an oversized/incomplete command safely
       }
+    }
+    // Preserve the original firmware behavior for clients that send one command per BLE write without a newline.
+    if (!hadNewline && rxBuffer.length() > 0) {
+      handleCommand(rxBuffer);
+      rxBuffer = "";
     }
   }
 };
