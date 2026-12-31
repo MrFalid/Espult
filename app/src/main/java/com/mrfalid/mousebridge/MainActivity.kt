@@ -97,7 +97,6 @@ class MainActivity : Activity() {
     private fun mouseButton(label: String, click: String, down: String, up: String): Button =
         Button(this).apply {
             text = label
-            setOnClickListener { send(click) }
             setOnTouchListener { view, event ->
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> { send(down); true }
