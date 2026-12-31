@@ -26,7 +26,7 @@ class MainActivity : Activity() {
         }
         status = TextView(this).apply { text = "Введите адрес, который показан в окне Windows host." }
         address = EditText(this).apply {
-            hint = "http://192.168.1.10:8765/?pin=..."
+            hint = "http://192.168.1.10:8765/"
             setSingleLine(true)
             setText(savedInstanceState?.getString("url") ?: "")
         }
