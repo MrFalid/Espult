@@ -31,7 +31,7 @@ async def socket_handler(req):
    mon=cap.monitors[1]
    async def frames():
     while not ws.closed:
-     start=time.monotonic();shot=cap.grab(mon);im=Image.frombytes('RGB',shot.size,shot.rgb);im.thumbnail((1600,1000));buf=io.BytesIO();im.save(buf,'JPEG',quality=62);await ws.send_bytes(buf.getvalue());await asyncio.sleep(max(0,1/15-(time.monotonic()-start)))
+     start=time.monotonic();shot=cap.grab(mon);im=Image.frombytes('RGB',shot.size,shot.rgb);buf=io.BytesIO();im.save(buf,'JPEG',quality=62);await ws.send_bytes(buf.getvalue());await asyncio.sleep(max(0,1/15-(time.monotonic()-start)))
    task=asyncio.create_task(frames())
    try:
     async for msg in ws:
