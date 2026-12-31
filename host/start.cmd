@@ -1,31 +1,25 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+
 where py >nul 2>nul
 if errorlevel 1 (
   where winget >nul 2>nul
   if errorlevel 1 (
     echo Python 3 is missing and winget is unavailable.
     echo Install Python 3.12 from https://www.python.org/downloads/windows/
-    echo Enable "Add Python to PATH", then run this file again.
     pause
     exit /b 1
   )
   echo Installing Python 3.12...
   winget install --id Python.Python.3.12 -e --silent --accept-package-agreements --accept-source-agreements
   if errorlevel 1 (
-    echo Python installation failed. Install it manually from python.org.
+    echo Python installation failed.
     pause
     exit /b 1
   )
-  set "PATH=%PATH%;%LocalAppData%\Programs\Python\Python312;%LocalAppData%\Programs\Python\Python312\Scripts"
 )
-where py >nul 2>nul
-if errorlevel 1 (
-  echo Python launcher was not found. Restart Windows or install Python manually.
-  pause
-  exit /b 1
-)
+
 py -3 -m pip install --upgrade pip
 py -3 -m pip install aiohttp mss Pillow pynput
 if errorlevel 1 (
@@ -33,5 +27,34 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-py -3 host.py
-pause
+
+for /f "delims=" %%I in ('py -3 -c "import sys,os; print(os.path.join(os.path.dirname(sys.executable),'pythonw.exe'))"') do set "PYTHONW_EXE=%%I"
+if not exist "%PYTHONW_EXE%" (
+  echo pythonw.exe was not found. Reinstall Python with the standard Windows installer.
+  pause
+  exit /b 1
+)
+set "ESPULT_PYTHONW=%PYTHONW_EXE%"
+set "ESPULT_HOST=%~dp0host.py"
+
+rem Register background launch for the current Windows user, without admin rights.
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$p='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; New-Item -Path $p -Force | Out-Null; $v='""{0}"" ""{1}""' -f $env:ESPULT_PYTHONW,$env:ESPULT_HOST; Set-ItemProperty -Path $p -Name 'EspultRemoteHost' -Value $v"
+if errorlevel 1 (
+  echo Could not configure Windows startup.
+  pause
+  exit /b 1
+)
+
+rem Allow incoming connections on the private network; Windows displays a UAC prompt.
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath netsh.exe -Verb RunAs -ArgumentList 'advfirewall firewall add rule name=EspultRemote8765 dir=in action=allow protocol=TCP localport=8765 profile=private' -Wait"
+
+rem Start the host hidden now. It will also start automatically at the next sign-in.
+start "" "%PYTHONW_EXE%" "%ESPULT_HOST%"
+
+for /f "delims=" %%I in ('py -3 -c "import socket; s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.connect((''1.1.1.1'',53)); print(s.getsockname()[0]); s.close()"') do set "LAN_IP=%%I"
+echo.
+echo ESPULT REMOTE HOST IS RUNNING IN THE BACKGROUND.
+echo App address: http://%LAN_IP%:8765/
+echo Auto-start is enabled for this Windows account.
+echo You can close this window. The host will keep running.
+timeout /t 8
