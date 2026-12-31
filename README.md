@@ -1,34 +1,25 @@
-# MouseBridge for Android
+# Espult Remote
 
-Android client and matching ESP32-S3 firmware for the MouseBridge BLE mouse bridge.
+Android remote desktop client and Windows 10 host for devices on the same Wi-Fi network.
 
-## Android controls
-- BLE scan, device selection, connect and disconnect.
-- One-finger touchpad movement.
-- Two-finger vertical scrolling.
-- Left and right mouse buttons.
-- Button press/release for dragging and holding.
+## Windows host
+1. Install Python 3.10+ from https://www.python.org/downloads/windows/ and enable **Add Python to PATH**.
+2. Open the repository folder on the PC and run `host\start.cmd`.
+3. If Windows Firewall asks, allow Python on **Private networks only**.
+4. The console prints a one-time URL containing the pairing PIN.
 
-## BLE profile
-- Advertised device name: `ESP32_MouseBridge`
-- Service: `6E400001-B5A3-F393-E0A9-E50E24DCCA9E`
-- Write characteristic: `6E400002-B5A3-F393-E0A9-E50E24DCCA9E`
-- Commands are UTF-8 text terminated by newline.
+## Android client
+Install the APK from the GitHub Actions artifact. Open Espult Remote, paste the complete URL printed by the Windows host, and tap **Подключиться**.
 
-## Command protocol
-- `M:dx,dy\n` — relative pointer movement.
-- `L\n` / `R\n` — legacy left/right click.
-- `P:L\n` / `U:L\n` — left button press/release.
-- `P:R\n` / `U:R\n` — right button press/release.
-- `S:0,wheel\n` — vertical wheel movement.
+## Implemented
+- Continuous desktop stream over WebSocket (JPEG, target 15 FPS).
+- Mouse movement, left/right press and release, and scroll.
+- Keyboard input through the phone keyboard.
+- Random pairing PIN required for control connection.
+- One-command Windows dependency installation and host startup.
 
-The original firmware commands `M:`, `L`, and `R` remain supported. The updated sketch adds explicit button hold/release and wheel handling.
+## Security
+This prototype is for a trusted private LAN. Do not expose port 8765 to the public internet or forward it on your router. The stream and control channel are not encrypted; use only on a trusted network. Treat the pairing URL/PIN as a password.
 
-## ESP32-S3 firmware
-Open `firmware/ESP32_MouseBridge/ESP32_MouseBridge.ino` in Arduino IDE, select the correct ESP32-S3 board and USB mode, then compile and flash. Firmware compatibility depends on the ESP32 Arduino core version and USB HID configuration used by the board.
-
-## Build Android
-Open the project in Android Studio with JDK 17, sync Gradle, then run `assembleDebug`. GitHub Actions is configured to build a debug APK and publish it as an artifact when the workflow succeeds.
-
-## Validation status
-The source changes have been committed, but the Android build and hardware behavior have not yet been verified on a physical ESP32-S3/Android device.
+## Limitations
+Captures the primary Windows display. Performance depends on Wi-Fi, display resolution, and PC hardware. Protected content may appear black. Multi-monitor selection and advanced simultaneous-key shortcuts are not implemented. Hardware testing is still required.
