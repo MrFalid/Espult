@@ -7,7 +7,7 @@
 #include <WiFiUdp.h>
 
 static const char* WIFI_SSID = "Ufanet-27";
-static const char* WIFI_PASSWORD = "12345678";
+static const char* WIFI_PASSWORD = "ENTER_WIFI_PASSWORD_HERE";
 static const uint16_t HOST_PORT = 8765;
 static const uint16_t DISCOVERY_PORT = 8766;
 static const uint32_t BEACON_INTERVAL_MS = 2500;
