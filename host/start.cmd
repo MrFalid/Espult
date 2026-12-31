@@ -35,10 +35,13 @@ if not exist "%PYTHONW_EXE%" (
   exit /b 1
 )
 set "ESPULT_PYTHONW=%PYTHONW_EXE%"
-set "ESPULT_HOST=%~dp0host.py"
+set "INSTALL_DIR=%LOCALAPPDATA%\\EspultRemote"
+if not exist "%INSTALL_DIR%" mkdir "%INSTALL_DIR%"
+copy /Y "%~dp0host.py" "%INSTALL_DIR%\\host.py" >nul
+set "ESPULT_HOST=%INSTALL_DIR%\\host.py"
 
 rem Register background launch for the current Windows user, without admin rights.
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$p='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; New-Item -Path $p -Force | Out-Null; $v='""{0}"" ""{1}""' -f $env:ESPULT_PYTHONW,$env:ESPULT_HOST; Set-ItemProperty -Path $p -Name 'EspultRemoteHost' -Value $v"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$p='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; New-Item -Path $p -Force | Out-Null; $v='"{0}" "{1}"' -f $env:ESPULT_PYTHONW,$env:ESPULT_HOST; Set-ItemProperty -Path $p -Name 'EspultRemoteHost' -Value $v"
 if errorlevel 1 (
   echo Could not configure Windows startup.
   pause
@@ -51,7 +54,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath 
 rem Start the host hidden now. It will also start automatically at the next sign-in.
 start "" "%PYTHONW_EXE%" "%ESPULT_HOST%"
 
-for /f "delims=" %%I in ('py -3 -c "import socket; s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.connect((''1.1.1.1'',53)); print(s.getsockname()[0]); s.close()"') do set "LAN_IP=%%I"
+for /f "delims=" %%I in ('py -3 -c "import socket; print(socket.gethostbyname(socket.gethostname()))"') do set "LAN_IP=%%I"
 echo.
 echo ESPULT REMOTE HOST IS RUNNING IN THE BACKGROUND.
 echo App address: http://%LAN_IP%:8765/
