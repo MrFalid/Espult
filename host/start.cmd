@@ -28,17 +28,17 @@ if errorlevel 1 (
   exit /b 1
 )
 
-for /f "delims=" %%I in ('py -3 -c "import sys,os; print(os.path.join(os.path.dirname(sys.executable),'pythonw.exe'))"') do set "PYTHONW_EXE=%%I"
+for /f "delims=" %%I in ('py -3 -c "import sys,os; print(os.path.splitext(sys.executable)[0]+chr(119)+chr(46)+chr(101)+chr(120)+chr(101))"') do set "PYTHONW_EXE=%%I"
 if not exist "%PYTHONW_EXE%" (
   echo pythonw.exe was not found. Reinstall Python with the standard Windows installer.
   pause
   exit /b 1
 )
 set "ESPULT_PYTHONW=%PYTHONW_EXE%"
-set "INSTALL_DIR=%LOCALAPPDATA%\\EspultRemote"
+set "INSTALL_DIR=%LOCALAPPDATA%\EspultRemote"
 if not exist "%INSTALL_DIR%" mkdir "%INSTALL_DIR%"
-copy /Y "%~dp0host.py" "%INSTALL_DIR%\\host.py" >nul
-set "ESPULT_HOST=%INSTALL_DIR%\\host.py"
+copy /Y "%~dp0host.py" "%INSTALL_DIR%\host.py" >nul
+set "ESPULT_HOST=%INSTALL_DIR%\host.py"
 
 rem Register background launch for the current Windows user, without admin rights.
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$p='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; New-Item -Path $p -Force | Out-Null; $v='"{0}" "{1}"' -f $env:ESPULT_PYTHONW,$env:ESPULT_HOST; Set-ItemProperty -Path $p -Name 'EspultRemoteHost' -Value $v"
